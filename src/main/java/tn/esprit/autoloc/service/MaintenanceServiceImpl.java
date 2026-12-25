@@ -3,15 +3,36 @@ package tn.esprit.autoloc.service;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.MaintenanceAffecteeDTO;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IMaintenanceRepository;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 @Service
 @RequiredArgsConstructor
 public class MaintenanceServiceImpl implements IMaintenanceService {
 
     private final IMaintenanceRepository maintenanceRepository;
+    private final IVehiculeRepository vehiculeRepository;
+
+    @Override
+    @Transactional
+    public MaintenanceAffecteeDTO affecterVehicule(Long idMaintenance, Long idVehicule) {
+        Maintenance maintenance = maintenanceRepository.findById(idMaintenance)
+                .orElseThrow(() -> new ResourceNotFoundException("Maintenance", idMaintenance));
+        Vehicule vehicule = vehiculeRepository.findById(idVehicule)
+                .orElseThrow(() -> new ResourceNotFoundException("Vehicule", idVehicule));
+        maintenance.setVehicule(vehicule);
+        Maintenance saved = maintenanceRepository.save(maintenance);
+        return new MaintenanceAffecteeDTO(
+                saved.getIdMaintenance(),
+                vehicule.getIdVehicule(),
+                vehicule.getImmatriculation()
+        );
+    }
 
     @Override
     public Maintenance create(Maintenance maintenance) {

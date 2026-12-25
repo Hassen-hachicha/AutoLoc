@@ -2,9 +2,12 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Maintenance;
+import tn.esprit.autoloc.dto.AffectationMaintenanceRequest;
+import tn.esprit.autoloc.dto.MaintenanceAffecteeDTO;
+import tn.esprit.autoloc.exception.ErrorResponse;
 import tn.esprit.autoloc.service.IMaintenanceService;
 
 import java.util.List;
@@ -28,6 +34,20 @@ import java.util.List;
 public class MaintenanceController {
 
     private final IMaintenanceService maintenanceService;
+
+    @PutMapping("/affectation-vehicule")
+    @Operation(summary = "Affecter une maintenance à un véhicule",
+            description = "Met à jour le véhicule d'une maintenance existante et retourne un DTO (pas l'entité JPA).")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Maintenance affectée"),
+            @ApiResponse(responseCode = "400", description = "Identifiants obligatoires et strictement positifs",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Maintenance ou véhicule introuvable",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public MaintenanceAffecteeDTO affecterVehicule(@Valid @RequestBody AffectationMaintenanceRequest request) {
+        return maintenanceService.affecterVehicule(request.getIdMaintenance(), request.getIdVehicule());
+    }
 
     @GetMapping
     @Operation(summary = "Lister les maintenances")

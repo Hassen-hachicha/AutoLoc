@@ -2,9 +2,12 @@ package tn.esprit.autoloc.web.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -17,6 +20,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.dto.AffectationEquipementRequest;
+import tn.esprit.autoloc.dto.VehiculeEquipementDTO;
+import tn.esprit.autoloc.exception.ErrorResponse;
 import tn.esprit.autoloc.service.IVehiculeService;
 
 import java.util.List;
@@ -28,6 +34,20 @@ import java.util.List;
 public class VehiculeController {
 
     private final IVehiculeService vehiculeService;
+
+    @PutMapping("/affectation-equipement")
+    @Operation(summary = "Affecter un véhicule à un équipement",
+            description = "Ajoute le lien véhicule-équipement sans doublon et retourne un DTO.")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Véhicule affecté à l'équipement"),
+            @ApiResponse(responseCode = "400", description = "Identifiants obligatoires et strictement positifs",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Véhicule ou équipement introuvable",
+                    content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
+    })
+    public VehiculeEquipementDTO affecterEquipement(@Valid @RequestBody AffectationEquipementRequest request) {
+        return vehiculeService.affecterEquipement(request.getIdVehicule(), request.getIdEquipement());
+    }
 
     @GetMapping
     @Operation(summary = "Lister les vehicules")

@@ -4,10 +4,10 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
-import tn.esprit.autoloc.entities.CategorieVehicule;
-import tn.esprit.autoloc.entities.StatutVehicule;
-import tn.esprit.autoloc.entities.Vehicule;
-import tn.esprit.autoloc.repositories.VehiculeRepository;
+import tn.esprit.autoloc.domain.CategorieVehicule;
+import tn.esprit.autoloc.domain.StatutVehicule;
+import tn.esprit.autoloc.domain.Vehicule;
+import tn.esprit.autoloc.repository.IVehiculeRepository;
 
 import java.math.BigDecimal;
 
@@ -20,7 +20,7 @@ public class AutolocApplication {
 
     // Facultatif (Atelier 1 - "Pour aller plus loin") : insertion de 3 véhicules de démonstration
     @Bean
-    CommandLineRunner initVehicules(VehiculeRepository vehiculeRepository) {
+    CommandLineRunner initVehicules(IVehiculeRepository vehiculeRepository) {
         return args -> {
             if (vehiculeRepository.count() == 0) {
                 Vehicule v1 = new Vehicule();

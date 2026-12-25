@@ -18,10 +18,7 @@ public class ClientServiceImpl implements IClientService {
         if (client.getIdClient() != null) {
             throw new IllegalArgumentException("Un nouveau client ne doit pas avoir d'identifiant");
         }
-        if (client.getNom() == null || client.getNom().isBlank()
-                || client.getEmail() == null || client.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Le nom et l'e-mail du client sont obligatoires");
-        }
+        validate(client);
         return clientRepository.save(client);
     }
 
@@ -39,10 +36,7 @@ public class ClientServiceImpl implements IClientService {
     @Override
     public Client update(Long id, Client client) {
         Client existant = findById(id);
-        if (client.getNom() == null || client.getNom().isBlank()
-                || client.getEmail() == null || client.getEmail().isBlank()) {
-            throw new IllegalArgumentException("Le nom et l'e-mail du client sont obligatoires");
-        }
+        validate(client);
         existant.setNom(client.getNom());
         existant.setPrenom(client.getPrenom());
         existant.setEmail(client.getEmail());
@@ -58,5 +52,12 @@ public class ClientServiceImpl implements IClientService {
             throw new ResourceNotFoundException("Client", id);
         }
         clientRepository.deleteById(id);
+    }
+
+    private void validate(Client client) {
+        if (client.getNom() == null || client.getNom().isBlank()
+                || client.getEmail() == null || client.getEmail().isBlank()) {
+            throw new IllegalArgumentException("Le nom et l'e-mail du client sont obligatoires");
+        }
     }
 }

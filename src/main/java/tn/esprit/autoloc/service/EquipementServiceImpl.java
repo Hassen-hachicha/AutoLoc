@@ -16,11 +16,9 @@ public class EquipementServiceImpl implements IEquipementService {
     @Override
     public Equipement create(Equipement equipement) {
         if (equipement.getIdEquipement() != null) {
-            throw new IllegalArgumentException("Un nouveau equipement ne doit pas avoir d'identifiant");
+            throw new IllegalArgumentException("Un nouvel équipement ne doit pas avoir d'identifiant");
         }
-        if (equipement.getLibelle() == null || equipement.getLibelle().isBlank()) {
-            throw new IllegalArgumentException("Le libellé de l'équipement est obligatoire");
-        }
+        validate(equipement);
         return equipementRepository.save(equipement);
     }
 
@@ -38,9 +36,7 @@ public class EquipementServiceImpl implements IEquipementService {
     @Override
     public Equipement update(Long id, Equipement equipement) {
         Equipement existant = findById(id);
-        if (equipement.getLibelle() == null || equipement.getLibelle().isBlank()) {
-            throw new IllegalArgumentException("Le libellé de l'équipement est obligatoire");
-        }
+        validate(equipement);
         existant.setLibelle(equipement.getLibelle());
         return equipementRepository.save(existant);
     }
@@ -51,5 +47,11 @@ public class EquipementServiceImpl implements IEquipementService {
             throw new ResourceNotFoundException("Equipement", id);
         }
         equipementRepository.deleteById(id);
+    }
+
+    private void validate(Equipement equipement) {
+        if (equipement.getLibelle() == null || equipement.getLibelle().isBlank()) {
+            throw new IllegalArgumentException("Le libellé de l'équipement est obligatoire");
+        }
     }
 }

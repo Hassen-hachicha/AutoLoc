@@ -41,7 +41,6 @@ public class ContratServiceImpl implements IContratService {
         existant.setDateSignature(contrat.getDateSignature());
         existant.setMontantTotal(contrat.getMontantTotal());
         existant.setValide(contrat.isValide());
-        // on ne remplace pas l'identifiant ni la collection de paiements
         return contratRepository.save(existant);
     }
 
@@ -50,7 +49,7 @@ public class ContratServiceImpl implements IContratService {
         if (!contratRepository.existsById(id)) {
             throw new ResourceNotFoundException("Contrat", id);
         }
-        // La suppression du contrat supprime ses paiements par cascade (orphanRemoval)
+        // Cascade ALL + orphanRemoval : les paiements sont supprimés avec le contrat
         contratRepository.deleteById(id);
     }
 

@@ -16,12 +16,9 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public Employe create(Employe employe) {
         if (employe.getIdEmploye() != null) {
-            throw new IllegalArgumentException("Un nouveau employe ne doit pas avoir d'identifiant");
+            throw new IllegalArgumentException("Un nouvel employé ne doit pas avoir d'identifiant");
         }
-        if (employe.getNom() == null || employe.getNom().isBlank()
-                || employe.getPrenom() == null || employe.getPrenom().isBlank()) {
-            throw new IllegalArgumentException("Le nom et le prénom de l'employé sont obligatoires");
-        }
+        validate(employe);
         return employeRepository.save(employe);
     }
 
@@ -39,10 +36,7 @@ public class EmployeServiceImpl implements IEmployeService {
     @Override
     public Employe update(Long id, Employe employe) {
         Employe existant = findById(id);
-        if (employe.getNom() == null || employe.getNom().isBlank()
-                || employe.getPrenom() == null || employe.getPrenom().isBlank()) {
-            throw new IllegalArgumentException("Le nom et le prénom de l'employé sont obligatoires");
-        }
+        validate(employe);
         existant.setNom(employe.getNom());
         existant.setPrenom(employe.getPrenom());
         existant.setRole(employe.getRole());
@@ -55,5 +49,12 @@ public class EmployeServiceImpl implements IEmployeService {
             throw new ResourceNotFoundException("Employe", id);
         }
         employeRepository.deleteById(id);
+    }
+
+    private void validate(Employe employe) {
+        if (employe.getNom() == null || employe.getNom().isBlank()
+                || employe.getPrenom() == null || employe.getPrenom().isBlank()) {
+            throw new IllegalArgumentException("Le nom et le prénom de l'employé sont obligatoires");
+        }
     }
 }

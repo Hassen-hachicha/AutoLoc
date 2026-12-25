@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,6 +13,7 @@ import java.util.Set;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Agence {
 
     @Id
@@ -22,12 +25,13 @@ public class Agence {
     private String adresse;
     private String telephone;
 
-    // Côté inverse (mappedBy = "agence" dans Employe) : composition Agence -> Employe
+    // Côté inverse : la relation est portée par Employe.agence
+    @JsonIgnore
     @OneToMany(mappedBy = "agence", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Set<Employe> employes = new HashSet<>();
 
-    // Côté inverse (mappedBy = "agence" dans Vehicule) : pas d'orphanRemoval pour ne pas supprimer
-    // un véhicule (et ses réservations) par simple retrait de l'agence
+    // Côté inverse : les véhicules sont créés avec {"agence": {"idAgence": ...}}
+    @JsonIgnore
     @OneToMany(mappedBy = "agence", cascade = {CascadeType.PERSIST, CascadeType.MERGE}, fetch = FetchType.LAZY)
     private Set<Vehicule> vehicules = new HashSet<>();
 }

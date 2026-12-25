@@ -1,5 +1,7 @@
 package tn.esprit.autoloc.domain;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -10,6 +12,7 @@ import java.time.LocalDate;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Reservation {
 
     @Id
@@ -22,18 +25,18 @@ public class Reservation {
     @Enumerated(EnumType.STRING)
     private StatutReservation statut;
 
-    // Côté propriétaire de la relation ManyToOne Vehicule <-> Reservation
+    // Côté propriétaire : {"vehicule": {"idVehicule": 1}}
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_vehicule", nullable = false)
     private Vehicule vehicule;
 
-    // Côté propriétaire de la relation ManyToOne Client <-> Reservation
+    // Côté propriétaire : {"client": {"idClient": 1}} (pas de @JsonBackReference ici)
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "id_client", nullable = false)
     private Client client;
 
-    // Côté inverse de la relation OneToOne (propriétaire : Contrat.reservation)
-    // Le contrat est composé avec la réservation : cascade + orphanRemoval
+    // Côté inverse de Contrat.reservation : non exposé dans l'API
+    @JsonIgnore
     @OneToOne(mappedBy = "reservation", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     private Contrat contrat;
 }

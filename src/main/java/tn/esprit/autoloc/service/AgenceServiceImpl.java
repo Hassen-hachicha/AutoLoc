@@ -16,11 +16,9 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public Agence create(Agence agence) {
         if (agence.getIdAgence() != null) {
-            throw new IllegalArgumentException("Un nouveau agence ne doit pas avoir d'identifiant");
+            throw new IllegalArgumentException("Une nouvelle agence ne doit pas avoir d'identifiant");
         }
-        if (agence.getNom() == null || agence.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
-        }
+        validate(agence);
         return agenceRepository.save(agence);
     }
 
@@ -38,9 +36,7 @@ public class AgenceServiceImpl implements IAgenceService {
     @Override
     public Agence update(Long id, Agence agence) {
         Agence existant = findById(id);
-        if (agence.getNom() == null || agence.getNom().isBlank()) {
-            throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
-        }
+        validate(agence);
         existant.setNom(agence.getNom());
         existant.setVille(agence.getVille());
         existant.setAdresse(agence.getAdresse());
@@ -54,5 +50,11 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id);
         }
         agenceRepository.deleteById(id);
+    }
+
+    private void validate(Agence agence) {
+        if (agence.getNom() == null || agence.getNom().isBlank()) {
+            throw new IllegalArgumentException("Le nom de l'agence est obligatoire");
+        }
     }
 }
